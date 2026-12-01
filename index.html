@@ -121,8 +121,8 @@ button,input,textarea{font:inherit}
   <section class="section">
     <p class="kicker">Nos unirá el amor</p>
     <h2>La ceremonia</h2>
-    <div class="detail-card"><h3>Ceremonia religiosa</h3><p>Iglesia San José de Majagual</p><p class="note">La hora será confirmada próximamente.</p></div>
-    <div class="detail-card"><h3>Después, celebremos juntos</h3><p>Recepción en Majagua</p><p class="note">Compartiremos los detalles de la celebración cuando estén confirmados.</p></div>
+    <div class="detail-card"><h3>Ceremonia religiosa</h3><p>Iglesia San José de Majagual</p><p class="note">5:00 p. m.</p></div>
+    <div class="detail-card"><h3>Después, celebremos juntos</h3><p>Recepción en Majagua</p><p class="note">Al finalizar la misa.</p></div>
   </section>
   <section class="section">
     <p class="kicker">Un detalle importante</p>
@@ -194,7 +194,7 @@ function openInvitation(){if(opened)return;opened=true;envelope.classList.add('o
 openBtn.addEventListener('click',openInvitation);
 envelope.addEventListener('click',openInvitation);
 envelope.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openInvitation();}});
-function updateCountdown(){const target=new Date(2026,11,26,0,0,0).getTime();const diff=Math.max(0,target-Date.now());const v={days:Math.floor(diff/86400000),hours:Math.floor(diff%86400000/3600000),minutes:Math.floor(diff%3600000/60000),seconds:Math.floor(diff%60000/1000)};for(const [id,n] of Object.entries(v)){const el=document.getElementById(id);if(el)el.textContent=String(n).padStart(2,'0');}}
+function updateCountdown(){const target=new Date('2026-12-26T17:00:00-05:00').getTime();const diff=Math.max(0,target-Date.now());const v={days:Math.floor(diff/86400000),hours:Math.floor(diff%86400000/3600000),minutes:Math.floor(diff%3600000/60000),seconds:Math.floor(diff%60000/1000)};for(const [id,n] of Object.entries(v)){const el=document.getElementById(id);if(el)el.textContent=String(n).padStart(2,'0');}}
 updateCountdown();setInterval(updateCountdown,1000);
 // La personalización utiliza datos en el enlace individual, sin publicar la lista en el sitio.
 const params=new URLSearchParams(window.location.search);

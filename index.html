@@ -171,11 +171,17 @@ button,input,textarea{font:inherit}
     <h2>¿Nos acompañas?</h2>
     <p class="copy">Confirma tu asistencia para que podamos esperarte y preparar todo con mucho cariño.</p>
     <div class="rsvp-form">
-      <label for="guest">Tu nombre completo</label><input id="guest" autocomplete="name" placeholder="Escribe tu nombre">
-      <label for="companions">¿Con quién asistirás?</label><input id="companions" placeholder="Nombre de tu acompañante o ninguno">
-      <label for="party">Número total de personas</label><input id="party" inputmode="numeric" type="number" min="1" max="20" placeholder="Incluyéndote">
-      <button class="button" id="rsvpBtn">CONFIRMAR POR WHATSAPP</button>
-      <p class="note" style="text-align:center;margin-top:12px">La confirmación se enviará por WhatsApp. Recuerda respetar los cupos indicados en tu invitación.</p>
+      <p id="personalGreeting" class="copy" style="margin:0 0 15px;text-align:center" hidden></p>
+      <label for="guest">Nombre o familia invitada</label><input id="guest" autocomplete="name" placeholder="Escribe tu nombre o familia">
+      <p id="assignedSlots" class="note" style="text-align:center;margin:9px 0 15px" hidden></p>
+      <label for="attendance">¿Podrán acompañarnos?</label>
+      <select id="attendance" style="width:100%;padding:13px;border:1px solid #d9c49b;background:#fffaf1;color:#5f503e;border-radius:5px"><option value="si">Sí, asistiré / asistiremos</option><option value="no">No podremos asistir</option></select>
+      <div id="attendDetails">
+        <label for="companions">Nombres de quienes asistirán (opcional)</label><input id="companions" placeholder="Nombres de acompañantes">
+        <label for="party">Número de adultos que asistirán</label><input id="party" inputmode="numeric" type="number" min="1" max="20" placeholder="Incluyéndote">
+      </div>
+      <button class="button" id="rsvpBtn">ENVIAR CONFIRMACIÓN POR WHATSAPP</button>
+      <p class="note" style="text-align:center;margin-top:12px">Se abrirá WhatsApp con tu confirmación preparada. Debes enviarla a José o Asly para completar el proceso.</p>
     </div>
   </section>
   <footer class="footer">CON AMOR, JOSÉ & ASLY · 26 · 12 · 2026</footer>
@@ -190,7 +196,28 @@ envelope.addEventListener('click',openInvitation);
 envelope.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openInvitation();}});
 function updateCountdown(){const target=new Date(2026,11,26,0,0,0).getTime();const diff=Math.max(0,target-Date.now());const v={days:Math.floor(diff/86400000),hours:Math.floor(diff%86400000/3600000),minutes:Math.floor(diff%3600000/60000),seconds:Math.floor(diff%60000/1000)};for(const [id,n] of Object.entries(v)){const el=document.getElementById(id);if(el)el.textContent=String(n).padStart(2,'0');}}
 updateCountdown();setInterval(updateCountdown,1000);
-document.getElementById('rsvpBtn').addEventListener('click',()=>{const guest=document.getElementById('guest').value.trim();const companions=document.getElementById('companions').value.trim();const party=document.getElementById('party').value.trim();if(!guest||!party){alert('Por favor, escribe tu nombre y el número de personas.');return;}const message='Hola 💕 quiero confirmar mi asistencia a la boda de José y Asly.\nMi nombre es: '+guest+'\nAsistiré con: '+(companions||'No llevaré acompañante')+'\nNúmero de personas: '+party+'\n¡Nos vemos para celebrar juntos este día tan especial! 💍🥂';window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');});
+// La personalización utiliza datos en el enlace individual, sin publicar la lista en el sitio.
+const params=new URLSearchParams(window.location.search);
+const invitedName=(params.get('para')||'').trim().slice(0,150);
+const assignedAdults=Number.parseInt(params.get('adultos')||'',10);
+const validLimit=Number.isInteger(assignedAdults)&&assignedAdults>0&&assignedAdults<100;
+const guestField=document.getElementById('guest');
+const partyField=document.getElementById('party');
+if(invitedName){guestField.value=invitedName;document.getElementById('personalGreeting').textContent='Invitación especial para '+invitedName;document.getElementById('personalGreeting').hidden=false;}
+if(validLimit){partyField.max=String(assignedAdults);document.getElementById('assignedSlots').textContent='Esta invitación tiene '+assignedAdults+' cupo'+(assignedAdults===1?'':'s')+' para adultos.';document.getElementById('assignedSlots').hidden=false;}
+document.getElementById('attendance').addEventListener('change',e=>{document.getElementById('attendDetails').hidden=e.target.value==='no';});
+document.getElementById('rsvpBtn').addEventListener('click',()=>{
+ const guest=guestField.value.trim();
+ const attendance=document.getElementById('attendance').value;
+ const companions=document.getElementById('companions').value.trim();
+ const count=Number(partyField.value);
+ if(!guest){alert('Escribe el nombre de la persona o familia invitada.');guestField.focus();return;}
+ if(attendance==='si'&&(!Number.isInteger(count)||count<1||(validLimit&&count>assignedAdults))){alert(validLimit?'Esta invitación permite un máximo de '+assignedAdults+' adultos.':'Indica un número válido de adultos.');partyField.focus();return;}
+ const message=attendance==='no'?
+ 'Hola, somos '+guest+'. Gracias por invitarnos a la boda de José y Asly. Lamentablemente no podremos asistir. Les deseamos muchas bendiciones.':
+ 'Hola, queremos confirmar nuestra asistencia a la boda de José y Asly.\nInvitación: '+guest+'\nAdultos que asistirán: '+count+(validLimit?' (cupos asignados: '+assignedAdults+')':'')+'\nNombres: '+(companions||'Los indicaremos directamente')+'\n¡Nos vemos el 26 de diciembre!';
+ window.open('https://wa.me/?text='+encodeURIComponent(message),'_blank','noopener');
+});
 </script>
 </body>
 </html>
